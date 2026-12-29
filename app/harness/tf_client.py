@@ -81,7 +81,10 @@ class TFClient:
         try:
             resp = client.chat.completions.create(**kwargs)
         except Exception as exc:  # noqa: BLE001
-            raise TFCallError(str(exc)) from exc
+            detail = str(exc)
+            if self.settings.tf_api_key:
+                detail = detail.replace(self.settings.tf_api_key, "[REDACTED]")
+            raise TFCallError(detail) from exc
         latency_ms = int((time.perf_counter() - t0) * 1000)
         choice = resp.choices[0].message.content or ""
         usage = getattr(resp, "usage", None)

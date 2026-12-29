@@ -103,3 +103,37 @@ def test_receipt_json_uuid(client):
 
 def test_redact_iban():
     assert "[IBAN]" in redact("pay to NL91ABNA0417164300 please")
+
+
+def test_prod_without_demo_token_fails_closed(client, monkeypatch):
+    from web import app as webapp
+
+    monkeypatch.setattr(
+        webapp,
+        "settings",
+        dataclasses.replace(webapp.settings, demo_token="", env="prod"),
+    )
+    r = client.post("/jobs", json={"title": "x"})
+    assert r.status_code == 503
+
+
+def test_forwarded_for_ignored_unless_trust_proxy(client, monkeypatch):
+    from web import app as webapp
+
+    seen = {}
+    monkeypatch.setattr(webapp.limiter, "allow", lambda key: seen.setdefault("key", key) or True)
+    monkeypatch.setattr(
+        webapp,
+        "settings",
+        dataclasses.replace(webapp.settings, demo_token="", trust_proxy=False),
+    )
+    client.post("/jobs", json={"title": "x"}, headers={"X-Forwarded-For": "203.0.113.9"})
+    assert seen["key"] != "203.0.113.9"
+    seen.clear()
+    monkeypatch.setattr(
+        webapp,
+        "settings",
+        dataclasses.replace(webapp.settings, demo_token="", trust_proxy=True),
+    )
+    client.post("/jobs", json={"title": "x"}, headers={"X-Forwarded-For": "203.0.113.9"})
+    assert seen["key"] == "203.0.113.9"
