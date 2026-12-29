@@ -11,3 +11,5 @@ evals/*/last_report.md
 dist/
 build/
 .DS_Store
+evals/receipts.sqlite
+evals/spans.jsonl

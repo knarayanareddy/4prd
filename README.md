@@ -135,16 +135,16 @@ Set the `SKIN` environment variable to run any of the four products:
 
 ```bash
 # 1. Launch MenuMind (Just Eat Takeaway Allergen Gate)
-SKIN=menumind uv run uvicorn web.app:app --host 0.0.0.0 --port 8000 --reload
+SKIN=menumind uv run uvicorn web.app:app --host 127.0.0.1 --port 8000 --reload
 
 # 2. Launch ListGuard (Marketplace Trust & Safety)
-SKIN=listguard uv run uvicorn web.app:app --host 0.0.0.0 --port 8000 --reload
+SKIN=listguard uv run uvicorn web.app:app --host 127.0.0.1 --port 8000 --reload
 
 # 3. Launch ClauseWindow (Whole-Contract Redline)
-SKIN=clausewindow uv run uvicorn web.app:app --host 0.0.0.0 --port 8000 --reload
+SKIN=clausewindow uv run uvicorn web.app:app --host 127.0.0.1 --port 8000 --reload
 
 # 4. Launch Exhibit (AI Act Compliance Pack)
-SKIN=exhibit uv run uvicorn web.app:app --host 0.0.0.0 --port 8000 --reload
+SKIN=exhibit uv run uvicorn web.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 Open `http://localhost:8000` in your browser.  
@@ -178,3 +178,14 @@ python scripts/export_project.py listguard ~/projects/listguard-standalone
 ```
 
 Refer to [`AGENTS.md`](./AGENTS.md) for full agent prompting specifications and architectural guardrails.
+
+---
+
+## Security Notes
+
+- Bind local servers to `127.0.0.1`. Use a reverse proxy for public previews.
+- Set `DEMO_TOKEN` on every public deployment. When `ENV=prod` or `ENV=production`, POST routes fail closed with HTTP 503 if `DEMO_TOKEN` is missing.
+- `X-Forwarded-For` is used for rate limiting only when `TRUST_PROXY=1`. Set it only behind a trusted proxy.
+- Server-side URL fetching is rejected. Uploads are size-limited, MIME-sniffed, re-encoded (images) or checked (PDFs), and stored under `app/uploads/`.
+- Model API keys stay in environment variables. Error details redact the Token Factory key.
+- The runtime creates `app/evals/receipts.sqlite` at start. It is local state and is not tracked in git.

@@ -28,10 +28,15 @@ class Settings:
     tavily_api_key: str = ""
     jev_api_key: str = ""
     jev_base_url: str = ""
+    trust_proxy: bool = False
 
     @property
     def is_demo(self) -> bool:
         return self.env != "dev"
+
+    @property
+    def is_prod(self) -> bool:
+        return self.env.lower() in ("prod", "production")
 
 
 def load_settings() -> Settings:
@@ -54,4 +59,5 @@ def load_settings() -> Settings:
         tavily_api_key=_env("TAVILY_API_KEY"),
         jev_api_key=_env("JEV_API_KEY"),
         jev_base_url=_env("JEV_BASE_URL", "https://api.typesafe.ai/v1"),
+        trust_proxy=_env("TRUST_PROXY", "0").lower() in ("1", "true", "yes"),
     )
