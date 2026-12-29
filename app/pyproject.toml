@@ -10,7 +10,7 @@ dependencies = [
   "python-multipart==0.0.20",
   "pydantic==2.11.4",
   "pillow==11.2.1",
-  "pypdf==5.4.0",
+  "pypdf==7.4.2",
   "openai==1.76.2",
   "httpx==0.28.1",
 ]
